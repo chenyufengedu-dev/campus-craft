@@ -82,6 +82,7 @@
         <div id="toast"></div>
       </div>
       <aside id="bar" class="drawer">
+        <button type="button" class="drawer-open" id="drawerOpen" aria-expanded="false" aria-controls="bar">翻抽屉</button>
         <div class="dhead">📦 抽屉 <small id="ownedCount">已发现 0</small></div>
         <input id="drawerSearch" class="search" type="search" placeholder="找找你合过的…" aria-label="搜索我的元素">
         <div class="drawer-chips" id="drawerChips" role="group" aria-label="筛选抽屉">
@@ -152,7 +153,13 @@
     <p class="about-intro">把两个大学生活元素拖到一起，合成一个新梗。看看你走向哪个人生结局。</p>
     <section class="about-info-card" aria-labelledby="aboutPrivacyTitle">
       <h3 id="aboutPrivacyTitle">隐私说明</h3>
-      <p>这个游戏不收集、不上传任何数据。昵称和进度只保存在你这台设备的浏览器里，清空浏览器数据会丢失进度。</p>
+      <p>这个游戏不收集、不上传任何数据。昵称和进度只保存在你这台设备的浏览器里，清空浏览器数据会丢失进度，可以先导出一份。</p>
+    </section>
+    <section class="about-info-card" aria-labelledby="aboutSaveTitle">
+      <h3 id="aboutSaveTitle">存档</h3>
+      <div class="save-actions"><button type="button" id="saveExport" class="ghost">导出存档</button><button type="button" id="saveImport" class="ghost">导入存档</button></div>
+      <input type="file" id="saveFile" accept=".json,application/json" hidden>
+      <p id="saveStatus" role="status"></p>
     </section>
     <section class="about-info-card" aria-labelledby="aboutFeedbackTitle">
       <h3 id="aboutFeedbackTitle">反馈</h3>

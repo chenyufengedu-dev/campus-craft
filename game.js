@@ -543,6 +543,28 @@ document.getElementById('aboutReplay').addEventListener('click', () => { aboutDi
   for (const type of ['pointerup', 'pointerleave', 'pointercancel']) hold.addEventListener(type, stop);
 })();
 aboutDialog.addEventListener('close', showNextPhoneMessage);
+// ---- 存档导出 / 导入 ----
+document.getElementById('saveExport').addEventListener('click', () => {
+  persist();
+  let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch {}
+  const status = document.getElementById('saveStatus');
+  if (!raw) { status.textContent = '这个浏览器存不了进度，没有可以导出的存档。'; return; }
+  const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' })), a = document.createElement('a');
+  a.href = url; a.download = '大学无限合成-存档.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  status.textContent = '存档已导出。换设备后，在这里导入就能接着玩。';
+});
+const saveFile = document.getElementById('saveFile');
+document.getElementById('saveImport').addEventListener('click', () => saveFile.click());
+saveFile.addEventListener('change', async () => {
+  const file = saveFile.files[0], status = document.getElementById('saveStatus'); saveFile.value = '';
+  if (!file) return;
+  const raw = await file.text().catch(() => ''), s = parseSave(raw);
+  if (!s) { status.textContent = '这个文件不是游戏存档，现在的进度没有变。'; return; }
+  if (!confirm('存档里有 ' + s.owned.length + ' 种元素。导入后会替换现在的进度，要继续吗？')) return;
+  try { localStorage.setItem(SAVE_KEY, raw); localStorage.setItem('dxwxhc_intro', '1'); } catch { status.textContent = '这个浏览器存不了进度，导入没有成功。'; return; }
+  saveStale = true; location.reload();
+});
 if (ABOUT_EMAIL) {
   const a = document.getElementById('aboutEmail');
   a.textContent = ABOUT_EMAIL; a.href = 'mailto:' + ABOUT_EMAIL;
@@ -756,7 +778,7 @@ function normalizeAcademic(raw) {
   base.future = typeof raw.future === 'string' ? raw.future.slice(0, 30) : '';
   base.guideDone = raw.guideDone === true; base.tutTold = raw.tutTold === true;
   base.tipD3 = raw.tipD3 === true; base.tipD4 = raw.tipD4 === true;
-  base.tipFree = raw.tipFree === true; base.tipBoard = raw.tipBoard === true; base.tipFuture = raw.tipFuture === true;
+  base.tipFree = raw.tipFree === true; base.tipSpent = raw.tipSpent === true; base.tipBoard = raw.tipBoard === true; base.tipFuture = raw.tipFuture === true;
   const ml = raw.mainline;
   if (ml && Number.isInteger(ml.semester) && ml.semester >= 0 && ml.semester <= 8) {
     base.mainline = { semester: ml.semester, round: Number.isInteger(ml.round) && ml.round > 0 ? ml.round : 1,
@@ -954,7 +976,7 @@ const GUIDE_STEPS = [
   { a: '室友', b: '图书馆', r: '学习搭子' },
   { a: '学习搭子', b: '学习搭子', r: TUT_ENDING },
 ];
-EGG_MAP.set(comboKey('学习搭子', '学习搭子'), { name: TUT_ENDING, emoji: '🎓', icon: '学士帽', desc: '一起学，一起熬，一起毕业。', route: '无', hiddenEnding: true, tut: true });
+EGG_MAP.set(comboKey('学习搭子', '学习搭子'), { a: '学习搭子', b: '学习搭子', name: TUT_ENDING, emoji: '🎓', icon: '学士帽', desc: '一起学，一起熬，一起毕业。', route: '无', hiddenEnding: true, tut: true });
 const pick = list => list[Math.floor(Math.random() * list.length)];
 function eggFx(egg, born) {
   if (!academic.eggs.includes(egg.name)) { academic.eggs.push(egg.name); academic.stats.egg = academic.eggs.length; checkAchievements(); persist(); }
@@ -1366,18 +1388,36 @@ function academicRecordCopy() {
   refreshAcademic(false);
   persist();
 }
+// 存档文本 -> 存档对象；坏的、不认识的一律返回 null（读取和导入共用）
+function parseSave(raw) {
+  let s; try { s = JSON.parse(raw); } catch { return null; }
+  const named = list => Array.isArray(list) && list.every(el => el && typeof el.name === 'string');
+  if (!named(s?.owned) || !named(s.canvas ?? []) || !Array.isArray(s.achieved ?? []) || !Number.isSafeInteger(s.steps ?? 0)) return null;
+  if (s.v === 2) return s;
+  if (s.v === 1) return { ...s, academic: freshAcademic(migratedAcademicCredits(s), s.achieved) };
+  return null;
+}
 function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
-    const s = JSON.parse(raw);
-    if (s?.v === 2) return s;
-    if (s?.v === 1) return { ...s, academic: freshAcademic(migratedAcademicCredits(s), s.achieved) };
-    return null;
+    const s = parseSave(raw);
+    if (!s) { // 读不出来就另存一份再重新开始，不直接盖掉
+      localStorage.setItem(SAVE_KEY + '_bad', raw);
+      setTimeout(() => toast('上次的存档读不出来，已经另存一份，先从头开始'), 1500);
+    }
+    return s;
   } catch { storageOk = false; return null; }
 }
+// 别的标签页存了新进度：这一页不再写入，等玩家切回来时重新读取
+let saveStale = false;
+const refreshIfStale = () => { if (saveStale && !document.hidden) location.reload(); };
+addEventListener('storage', ev => { if (ev.key === SAVE_KEY || ev.key === null) saveStale = true; });
+addEventListener('focus', refreshIfStale);
+document.addEventListener('visibilitychange', refreshIfStale);
+document.addEventListener('pointerdown', refreshIfStale, true);
 function persist() {
-  if (!storageOk) return;
+  if (!storageOk || saveStale) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       v: SAVE_V, playerId, steps, firstDone, nickname, nicknameChosen,
@@ -1954,6 +1994,19 @@ function addOwned(el, animate = true) {
   return true;
 }
 
+// 合完 = 用到它的配方全都合出来过，再拿它也合不出新东西了
+function isSpent(name) {
+  return ![...ALL_RECIPES, ...EGG_MAP.values()].some(p => (p.a === name || p.b === name) && !owned.has(p.name));
+}
+function updateSpent() {
+  let any = false;
+  for (const item of drawerGrid.children) { const spent = isSpent(item.dataset.name); item.classList.toggle('spent', spent); any ||= spent; }
+  if (any && !guideOn && academic.guideDone && !academic.tipSpent) {
+    academic.tipSpent = true; persist();
+    seniorTalk('盖了「合完」章的卡，已经榨不出新东西了，学长帮你挪到抽屉最后面。', false, 'proud');
+  }
+}
+
 function updateDrawerCount() {
   ownedCount.textContent = '已发现 ' + Math.max(0, owned.size - STARTING.length);
 }
@@ -2259,6 +2312,7 @@ function finishSynthesis(recA, recB, res, mid, pitch, run) {
   const isNew = addOwned(owned.has(res.name) || presetDepthMap().has(res.name) ? res : { ...res, d: newDepth });
   if (isNew) markRarity(res.name);
   academicRecordSynthesis(run);
+  setTimeout(updateSpent, 1300); // 等新卡飞进抽屉再挪位置
   const born = spawnCard(res, mid.x, mid.y + 6); born.busy = true;
   { const item = [...drawerGrid.children].find(x => x.dataset.name === res.name); if (item) paintStars(item, res.name); }
   if (isNew) depthNudge(depthOf(res.name));
@@ -2316,6 +2370,7 @@ function finishSynthesis(recA, recB, res, mid, pitch, run) {
 function isEndingCard(name) {
   return name === TUT_ENDING || academic.endingNames.includes(name) || ROUTES.some(r => r.ending === name) || owned.get(name)?.hidden === true;
 }
+let missStreak = 0;
 async function combine(recA, recB, mode = 'tap') {
   if (recA.busy || recB.busy || recA === recB) return;
   if ((isEndingCard(recA.name) || isEndingCard(recB.name)) && !EGG_MAP.has(comboKey(recA.name, recB.name))) {
@@ -2332,10 +2387,14 @@ async function combine(recA, recB, mode = 'tap') {
     setSelected(null); clearTargets();
     nudge(recA); SFX.fail();
     if (!reduceMotion) for (const rec of [recA, recB]) rec.el.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 120, iterations: 3 });
-    toast('「' + recA.name + '」和「' + recB.name + '」没擦出火花');
-    seniorTalk(pick(SCENE_FEEDBACK.noMatch), false, 'comfort'); persist();
+    const spent = [recA, recB].find(rec => isSpent(rec.name));
+    toast(spent ? '「' + spent.name + '」能合的都合过了，换一张吧' : '「' + recA.name + '」和「' + recB.name + '」没擦出火花');
+    if (++missStreak % 3 === 0 && !guideOn) giveHint(true, true);
+    else seniorTalk(pick(SCENE_FEEDBACK.noMatch), false, 'comfort');
+    persist();
     return;
   }
+  missStreak = 0;
   recA.busy = recB.busy = true;
   recA.el.classList.add('busy'); recB.el.classList.add('busy');
   setSelected(null); clearTargets();
@@ -2539,6 +2598,7 @@ function attachBarPointer(item) {
     if (pointerId !== ev.pointerId) return;
     const dx = ev.clientX - startX, dy = ev.clientY - startY;
     if (!dragging && Math.hypot(dx, dy) > 6) {
+      if (bar.classList.contains('open')) { pointerId = null; return; } // 展开时滑动是翻页，不是拖卡
       if (ev.pointerType === 'touch' && matchMedia('(max-width:760px)').matches && Math.abs(dx) > Math.abs(dy)) { pointerId = null; return; }
       dragging = true; lastTarget = null;
       try { item.setPointerCapture(ev.pointerId); } catch {}
@@ -2573,6 +2633,7 @@ function attachBarPointer(item) {
       }
       dragging = false;
     } else {
+      toggleDrawer(false);
       const spot = defaultSpot(), rec = spawnCard(el, spot.x, spot.y);
       landing(rec); persist();
     }
@@ -2607,6 +2668,22 @@ document.getElementById('drawerChips').addEventListener('click', ev => {
   for (const x of ev.currentTarget.children) x.classList.toggle('on', x === b);
   applyDrawerFilter(); drawerGrid.scrollTop = 0;
 });
+
+// 手机上把横条抽屉展开成网格，能搜索和筛选；点一张卡就放到桌上并收起
+const drawerOpenBtn = document.getElementById('drawerOpen');
+function toggleDrawer(open) {
+  if (bar.classList.contains('open') === open) return;
+  bar.parentElement.style.paddingBottom = open ? bar.offsetHeight + 'px' : ''; // 抽屉浮起来后，桌面大小不变
+  bar.classList.toggle('open', open);
+  drawerOpenBtn.setAttribute('aria-expanded', String(open));
+  drawerOpenBtn.textContent = open ? '收起' : '翻抽屉';
+  if (!open) { drawerSearch.value = ''; document.querySelector('#drawerChips [data-f="all"]').click(); }
+  bar.scrollTop = bar.scrollLeft = 0;
+}
+drawerOpenBtn.addEventListener('click', () => toggleDrawer(!bar.classList.contains('open')));
+document.addEventListener('pointerdown', ev => { if (!ev.target.closest('#bar')) toggleDrawer(false); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') toggleDrawer(false); });
+matchMedia('(min-width:761px)').addEventListener('change', () => toggleDrawer(false));
 
 // 一键收桌：卡片依次飞回抽屉（抽屉里的东西不会少）
 document.getElementById('tidyDesk').addEventListener('click', ev => {
@@ -2762,10 +2839,11 @@ function deepestOwned() {
   for (const n of owned.keys()) { const d = depthOf(n); if (d > bd && ALL_RECIPES.some(p => (p.a === n || p.b === n) && owned.has(p.a) && owned.has(p.b) && !owned.has(p.name))) { bd = d; best = n; } }
   return bd >= 3 ? { name: best, d: bd } : null;
 }
-function giveHint(soft) {
+// soft：学长主动开口，不计入“问问学长”次数；stuck：连着没合出来，提示要一次比一次具体
+function giveHint(soft, stuck = false) {
   if (endingOverlay.classList.contains('show') || catalogOpen) return;
   const deep = deepestOwned();
-  if (deep && hintMemo === null && Math.random() < .5) {
+  if (deep && !stuck && hintMemo === null && Math.random() < .5) {
     if (!soft) { academic.stats.hint++; checkAchievements(); persist(); }
     seniorTalk('试试拿你最深的「' + deep.name + '」（' + starsOf(deep.name) + '）和别的卡合合看！你手上就有能配的。', false, 'proud');
     const cell = [...drawerGrid.children].find(el => el.dataset.name === deep.name);
@@ -2777,7 +2855,7 @@ function giveHint(soft) {
   const h = findHint();
   if (!h) { seniorTalk('能合的都被你合遍了！学长没什么可教你的了。', false, 'proud'); return; }
   if (!hintMemo || hintMemo.name !== h.name) { hintMemo = h; hintLevel = 0; }
-  if (soft && hintLevel > 0) return;
+  if (soft && !stuck && hintLevel > 0) return;
   hintLevel++;
   if (!soft) { academic.stats.hint++; checkAchievements(); persist(); }
   if (hintLevel === 1) seniorTalk((soft ? '卡住了？' : '') + '你手上的东西，能合出「' + h.name + '」。自己找找怎么合？', false, 'proud');
@@ -2844,5 +2922,7 @@ function init() {
   if (sceneRaining) setTimeout(() => seniorTalk(SCENE_FEEDBACK.rain), 1800);
   checkEndings();
   updateRoutes(true);
+  updateSpent();
+  bar.scrollLeft = 0;
 }
 init();

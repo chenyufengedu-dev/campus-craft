@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大学无限合成</title>
+<meta name="description" content="把两个大学生活元素拖到一起，合成一个新梗。看看你走向哪个人生结局。">
+<link rel="icon" type="image/webp" href="assets/icons/128/学士帽.webp">
+<meta property="og:type" content="website">
+<meta property="og:title" content="大学无限合成">
+<meta property="og:description" content="两个元素，一次意外，一种大学生活。">
+<!-- 上线后把下面换成完整网址，微信等平台才抓得到图 -->
+<meta property="og:image" content="assets/cover.png">
+<link rel="stylesheet" href="assets/font/noto.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>大学无限合成</h1>
+    <span class="tag">拖两个元素，合成一个新梗</span>
+    <span class="spacer"></span>
+    <div class="header-actions">
+      <button id="catalogBtn" class="ghost">图鉴</button>
+      <button id="clear" class="ghost">收起卡片</button>
+      <button id="musicBtn" class="ghost" aria-pressed="true" title="关闭背景音乐">🎵 开</button>
+      <button id="muteBtn" class="ghost" aria-pressed="false" title="关闭音效">🔊</button>
+      <button id="aboutBtn" class="ghost">关于</button>
+      <button id="dropoutBtn" class="ghost" title="清空全部进度，从头开始">🔄 重开</button>
+      <button id="achCorkBtn" class="ghost" title="看看拿到了哪些奖状">🏅 奖状</button>
+    </div>
+  </header>
+  <div id="stage" class="scene">
+    <aside id="routes" class="wall">
+      <div class="board">
+        <div class="note n-title">大学无限合成</div>
+        <div class="note n-rank" id="sceneRankNote">🐣 懵懂新生</div>
+        <div class="note academic-note" id="academicNote" aria-label="学期课表">
+          <div class="academic-head"><span class="academic-semester" id="academicSemester">大一上</span><span class="academic-credits" id="academicCredits">学分 0 / 3</span></div>
+          <div class="academic-tasks" id="academicTasks"></div>
+        </div>
+        <button id="routesToggle" aria-expanded="false" aria-controls="routesBody">人生路线 <span class="arrow">▾</span></button>
+        <p class="routes-title">人生路线</p>
+        <div class="scene-actions" aria-label="游戏工具"></div>
+        <div id="routesBody" hidden></div>
+        <button type="button" class="ending-wall" id="endingWall" title="合得越深，越可能合出你的大学结局"><span class="ew-k">🎓 我的大学结局</span><span class="ew-n" id="endingWallN">还没解锁</span><span class="ew-list" id="endingWallList"></span></button>
+      </div>
+      <div class="win" aria-hidden="true">
+        <div class="sky" id="sceneSky"></div>
+        <div class="stars" id="sceneStars"></div>
+        <div class="sun" id="sceneSun"></div>
+        <div class="moon" id="sceneMoon"></div>
+        <svg class="bird" id="sceneBird" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 6 Q5 0 11 6 Q17 0 21 6" fill="none" stroke="#3b2a1e" stroke-width="2"/></svg>
+        <div class="city" id="sceneCity"></div>
+        <div class="rain" id="sceneRain"><i class="r1"></i><i class="r2"></i><i class="glass"></i></div>
+      </div>
+      <div class="wall-count" id="wallCount" aria-live="polite">这里藏着<b id="wallCountN">…</b>种东西<small>看看你能挖出几种</small></div>
+      <div class="sill" aria-hidden="true"></div>
+      <div class="pot" aria-hidden="true"></div>
+    </aside>
+    <div class="main">
+      <div id="canvas" class="desk">
+        <div class="beam" id="sceneBeam" aria-hidden="true"></div>
+        <div class="lamp" id="sceneLamp" aria-hidden="true"></div>
+        <button class="obj cal" type="button" data-desk="calendar" aria-label="查看日历"><span class="m" id="sceneCalM">11月</span><span class="d" id="sceneCalD">23</span></button>
+        <button class="obj clock" id="sceneClock" type="button" data-desk="clock" aria-label="看看时间">00:00</button>
+        <button class="obj phone" id="scenePhone" type="button" data-desk="phone" aria-label="查看手机消息"><span class="scr" aria-hidden="true"></span><span class="msg" id="sceneMsg" aria-live="polite"></span></button>
+        <button class="obj paper" type="button" data-desk="paper" aria-label="看看59分试卷"><b>59</b></button>
+        <button class="obj card-id" type="button" data-desk="card" aria-label="看看校园卡"></button>
+        <div id="hint" role="status" aria-live="polite">
+          <span class="goal-label" id="goalLabel">首局目标</span>
+          <strong id="goalText">完成第一次合成</strong>
+          <span class="goal-help" id="goalHelp">点一张卡，再点一张卡</span>
+        </div>
+        <button type="button" class="tidy-desk" id="tidyDesk" hidden>🧹 一键收桌</button>
+        <button type="button" class="carve-btn" id="carveBtn" title="在课桌上刻一句自己的话">✏️ 刻字</button>
+        <button type="button" class="ask-senior" id="askSenior" title="卡住了就问问老猫学长">💡 问问学长</button>
+        <div class="mascot" id="sceneMascot" aria-hidden="true"></div>
+        <div class="senior-bubble hide" id="sceneSeniorBubble" role="status" aria-live="polite" aria-atomic="true">
+          <span class="name">老猫学长</span><span id="sceneSeniorSay"></span>
+        </div>
+        <div id="toast"></div>
+      </div>
+      <aside id="bar" class="drawer">
+        <div class="dhead">📦 抽屉 <small id="ownedCount">已发现 0</small></div>
+        <input id="drawerSearch" class="search" type="search" placeholder="找找你合过的…" aria-label="搜索我的元素">
+        <div class="drawer-chips" id="drawerChips" role="group" aria-label="筛选抽屉">
+          <button type="button" data-f="all" class="on">全部</button><button type="button" data-f="route">人生路线</button><button type="button" data-f="rare">稀有✨</button><button type="button" data-f="food">吃的</button>
+        </div>
+        <div id="drawerGrid"></div>
+      </aside>
+    </div>
+    <div id="fx" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- 大时刻：隐藏梗、路线进度、结局；1.8 秒自动收起且不阻塞合成 -->
+<div id="discoveryOverlay" role="dialog" aria-modal="false" aria-labelledby="discoveryName" aria-describedby="discoveryDesc" tabindex="-1" hidden>
+  <div class="discovery-rays" aria-hidden="true"></div>
+  <div class="discovery-card">
+    <button class="discovery-close" id="discoveryClose" type="button" aria-label="关闭新发现">×</button>
+    <span class="discovery-ribbon" id="discoveryRibbon">新发现！</span>
+    <div class="e" id="discoveryIcon" aria-hidden="true"></div>
+    <div class="n" id="discoveryName"></div>
+    <div class="d" id="discoveryDesc"></div>
+    <button class="discovery-share" id="discoveryShare" type="button" hidden>晒一下</button>
+    <span class="discovery-next">1.8 秒自动收起，点一下也可关闭</span>
+    <div class="discovery-stars" id="discoveryStars" aria-hidden="true"></div>
+    <span class="discovery-stamp" id="discoveryStamp" aria-hidden="true">隐藏梗</span>
+  </div>
+</div>
+
+<!-- 大学人格报告弹层：背景刻字来自玩家自己的课桌 -->
+<div id="endingOverlay" role="dialog" aria-modal="true" aria-labelledby="certTitle">
+  <div id="cert">
+    <div class="cert-bg" id="certBg" aria-hidden="true"></div>
+    <div class="cert-seal" id="certSeal" aria-hidden="true">大学无限
+合成</div>
+    <p class="cert-tag" id="certTag" hidden>隐 藏 结 局 达 成</p>
+    <h2 class="cert-title" id="certTitle">大学人格报告</h2>
+    <div class="cert-emoji" id="certEmoji">🎓</div>
+    <p class="cert-name" id="certName">保研</p>
+    <p class="cert-meta"><span id="certSteps">0</span> 步合成 · <span id="certNick">匿名同学</span><span id="certAcademic" hidden></span></p>
+    <div class="cert-keywords" id="certKeywords" aria-label="大学关键词"></div>
+    <p class="cert-comment" id="certComment"></p>
+    <div class="cert-sign-row">
+      <img class="cert-mascot" id="certMascot" alt="" draggable="false" decoding="async">
+      <p class="cert-sign" id="certSign">—— 老猫学长 签</p>
+    </div>
+    <div class="cert-actions">
+      <button id="certSave">分享 / 保存图片</button>
+      <button id="certRetake" type="button" hidden>再读一遍大学</button>
+      <button id="certContinue" class="ghost">继续玩</button>
+    </div>
+    <p class="cert-status" id="certStatus" role="status">图片存不下来时，可以直接截图分享</p>
+  </div>
+</div>
+
+<dialog id="endingsDialog" aria-labelledby="endingsTitle">
+  <div class="fd-head"><h2 id="endingsTitle">🎓 我的大学结局</h2><p id="endingsCount"></p></div>
+  <div class="fd-grid ed-grid" id="endingsGrid"></div>
+  <div class="fd-actions"><button type="button" class="ghost" id="endingsClose">关闭</button></div>
+</dialog>
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <div class="about-brand" id="aboutBrand">
+    <span class="about-kicker">校园脑洞实验室</span>
+    <h2 id="aboutTitle">大学无限合成</h2>
+    <p class="about-tagline">两个元素，一次意外，一种大学生活。</p>
+    <img class="about-mascot" id="aboutMascot" loading="lazy" data-emotion="proud" src="assets/mascot/256/全身-得意.webp" alt="老猫学长得意地介绍这款游戏" draggable="false" decoding="async">
+  </div>
+  <div class="about-body">
+    <p class="about-intro">把两个大学生活元素拖到一起，合成一个新梗。看看你走向哪个人生结局。</p>
+    <section class="about-info-card" aria-labelledby="aboutPrivacyTitle">
+      <h3 id="aboutPrivacyTitle">隐私说明</h3>
+      <p>这个游戏不收集、不上传任何数据。昵称和进度只保存在你这台设备的浏览器里，清空浏览器数据会丢失进度。</p>
+    </section>
+    <section class="about-info-card" aria-labelledby="aboutFeedbackTitle">
+      <h3 id="aboutFeedbackTitle">反馈</h3>
+      <p id="aboutFeedback">遇到 bug 或想到好梗，欢迎邮件反馈：<a id="aboutEmail" href="#"></a></p>
+    </section>
+    <details class="about-info-card" id="aboutCredits">
+      <summary>素材授权 · 查看来源</summary>
+      <ul>
+        <li>元素贴纸：作者生成的 270 个统一画风图标</li>
+        <li>彩色 emoji 与系统缺字兜底：Noto Color Emoji（SIL Open Font License 1.1）/ 系统 emoji</li>
+        <li>标题与卡片字体：站酷快乐体 ZCOOL KuaiLe（SIL Open Font License 1.1）</li>
+        <li>课桌刻字与签名：龙藏体 Long Cang（SIL Open Font License 1.1）</li>
+        <li>交互音效：Kenney Impact / Interface / Casino / Digital Audio（15 条录音，CC0）</li>
+        <li>背景音乐：TAD「lofi Compilation」之 A cup of tea / Rainy Forest（OpenGameArt，CC0；单声道 64kbps）</li>
+      </ul>
+      <p>完整素材来源与授权见项目 README。</p>
+    </details>
+  </div>
+  <div class="about-actions"><p class="about-version" id="aboutVersion">版本 1.0.0</p><button id="aboutReplay" class="ghost">🐱 再看一遍开场</button><button id="aboutClose" class="ghost">关闭</button></div>
+</dialog>
+<dialog id="carveDialog" aria-labelledby="carveTitle">
+  <form id="carveForm" method="dialog">
+    <h2 id="carveTitle">在课桌上刻字</h2>
+    <p id="carveTip">刻一句你想说的话（最多 12 个字）</p>
+    <input id="carveInput" maxlength="12" autocomplete="off" placeholder="比如：到此一游">
+    <div class="carve-actions"><button type="button" id="carveCancel" class="ghost">算了</button><button type="submit">刻上去</button></div>
+  </form>
+</dialog>
+<dialog id="resetDialog" aria-labelledby="resetTitle">
+  <img class="reset-mascot" loading="lazy" src="assets/mascot/256/头像-震惊.webp" alt="" onerror="this.src='assets/mascot/256/头像-得意.webp'">
+  <h2 id="resetTitle">真的要退学吗？</h2>
+  <p class="reset-line" id="resetLine"></p>
+  <p class="reset-list" id="resetList"></p>
+  <button type="button" id="resetHold" class="reset-hold"><span class="fill"></span><span class="txt" id="resetHoldTxt">按住 2 秒，办理退学</span></button>
+  <button type="button" id="resetCancel" class="ghost">算了，接着读</button>
+</dialog>
+<div id="catalogOverlay" role="dialog" aria-modal="true" aria-labelledby="catalogTitle">
+  <div id="catalogHead">
+    <button id="catalogBack" class="ghost">← 返回游戏</button>
+    <h2 id="catalogTitle">图鉴</h2>
+    <button id="achBtn" type="button" class="ach-btn">🏅 奖状墙</button>
+  </div>
+  <div id="achWall" hidden></div>
+  <p id="catalogStats" role="status"></p>
+  <div id="catalogBody">
+    <div id="catalogGrid"></div>
+  </div>
+</div>
+<script src="icon-config.js"></script>
+<script src="scene-config.js"></script>
+<script src="preset-recipes.js"></script>
+<script src="more-recipes.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

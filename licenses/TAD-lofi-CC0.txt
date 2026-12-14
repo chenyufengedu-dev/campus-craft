@@ -1,0 +1,3 @@
+lofi Compilation by TAD — OpenGameArt.org — License: CC0
+https://opengameart.org/content/lofi-compilation
+bgm_day.mp3 = "A cup of tea"; bgm_night.mp3 = "Rainy Forest" (re-encoded mono 64kbps)

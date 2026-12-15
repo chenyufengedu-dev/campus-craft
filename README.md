@@ -69,7 +69,7 @@ python -m http.server 8000
 
 | 文件 | 内容 |
 |---|---|
-| `index.html` | `og:image` 换成完整网址，分享到微信等平台才有预览图 |
+| `index.html` | `og:image` 要用完整网址，换了网址记得同步改，分享到微信等平台才有预览图 |
 | `scene-config.js` 的 `SCENE_SHARE` | `url` 留空会用当前网址；想在分享图上放二维码，把图片放进 `assets/` 并填 `qr` |
 | `game.js` 的 `ABOUT_EMAIL` | 填上邮箱，“关于”里就会显示反馈入口 |
 

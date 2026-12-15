@@ -1,18 +1,57 @@
+<div align="center">
+
 # 大学无限合成
 
-把两个大学生活元素拖到一起，合成一个新梗。早八 + 咖啡 = 续命，看看你的大学会走向哪个结局。
+把两个大学生活元素拖到一起，合成一个新梗。
 
-![游戏截图](assets/cover.png)
+早八 + 咖啡 = 续命，续命 + 图书馆 = 自习……合着合着，就合出了你的大学结局。
 
-- 220 种元素、236 条配方、13 种大学结局、26 个隐藏梗
-- 拖拽或点选都能玩，电脑和手机都适配
-- 昼夜场景、连击、奖状墙、可保存的大学人格报告
-- 再也合不出新东西的卡会标“合完”；连着合不出来，老猫学长会主动给提示
-- 纯静态网页：没有后端，不收集数据，进度只存在浏览器里，可以导出和导入
+**[在线试玩](https://chenyufengedu-dev.github.io/campus-craft/)**
 
-## 运行
+电脑和手机浏览器都能玩，不用下载，不用登录
 
-原生 HTML / CSS / JavaScript，没有依赖，不用构建。在本目录启动任意静态服务器：
+<img src="assets/cover.png" alt="游戏主界面：课桌、抽屉和老猫学长" width="800">
+
+</div>
+
+## 玩法
+
+从 8 张卡开始：早八、咖啡、DDL、食堂、室友、图书馆、外卖、手机。把两张卡叠在一起，可能会合出新东西；新卡还能继续往下合，越往后越离谱。
+
+<p align="center"><img src="docs/combine.webp" alt="连续拖动卡片合成：续命、自习、期末周、战斗大师，最后合出高绩点" width="720"></p>
+
+- **220 种元素**等你挖：考研自习室、电子榨菜、死鸭子嘴硬、床帘里的咸鱼……
+- **5 条人生路线**：考研上岸、保研、考公上岸、拿到 Offer、延毕
+- **7 个隐藏结局**和 **26 个藏得很深的梗**，要合到很深才碰得到
+- **8 个学期的主线**，修满学分就能毕业
+- 卡住了，可以问老猫学长要提示
+
+## 合出你的大学结局
+
+集齐一条路线，再亲手合出结局，会得到一份大学人格报告：上面有你的关键词、学长的评语，还有你在课桌上刻的字，可以存成图片分享。
+
+<p align="center"><img src="docs/ending.webp" alt="合出延毕结局，弹出大学人格报告" width="720"></p>
+
+## 手机也能玩
+
+手机上点一张卡、再点一张卡就能合成。抽屉可以展开，搜索和筛选合过的卡。
+
+<p align="center"><img src="docs/mobile.webp" alt="手机界面：合出拼单搭子；展开的抽屉" width="560"></p>
+
+图鉴里能看到一共有多少种东西，没合出来的只显示问号。
+
+<p align="center"><img src="docs/catalog.webp" alt="图鉴：已收集的元素和未发现的问号" width="720"></p>
+
+## 怎么做出来的
+
+- **配方**：65 条核心配方是作者手写的，包括 5 条人生路线；另外 164 条先由 AI 生成，再由作者逐条筛选，删掉不好笑、太牵强或不合适的。
+- **美术**：270 个元素贴纸和老猫学长由作者制作，统一成同一种贴纸画风。
+- **场景**：窗外的天色、课桌的光线和背景音乐会跟着现实时间变化，白天和深夜不一样。
+- **没有后端**：纯静态网页，配方都在本地，进度保存在浏览器里，可以导出和导入，不收集任何数据。
+
+## 本地运行
+
+原生 HTML、CSS、JavaScript，没有依赖，不用构建。在仓库目录启动任意静态服务器：
 
 ```bash
 python -m http.server 8000
@@ -22,25 +61,25 @@ python -m http.server 8000
 
 ## 部署
 
-把整个目录放到任意静态托管即可，放在子目录（例如 `/campus-craft/`）也能运行。
+把整个目录放到任意静态托管就行，放在子目录（例如 `/campus-craft/`）也能运行。
 
-GitHub Pages：仓库 Settings → Pages → Source 选 `Deploy from a branch`，分支选 `main`，目录选 `/ (root)`。
+用 GitHub Pages：仓库 Settings → Pages，Source 选 `Deploy from a branch`，分支选 `main`，目录选 `/ (root)`。
 
-上线后改三处：
+上线后可以改这几处：
 
 | 文件 | 内容 |
 |---|---|
-| `index.html` | `og:image` 换成完整网址，否则分享到微信等平台没有预览图 |
-| `scene-config.js` 的 `SCENE_SHARE` | `url` 留空会自动用当前网址；想在分享图上放二维码，把图片放进 `assets/` 并填 `qr` |
-| `game.js` 的 `ABOUT_EMAIL` | 想在“关于”里显示反馈邮箱就填上 |
+| `index.html` | `og:image` 换成完整网址，分享到微信等平台才有预览图 |
+| `scene-config.js` 的 `SCENE_SHARE` | `url` 留空会用当前网址；想在分享图上放二维码，把图片放进 `assets/` 并填 `qr` |
+| `game.js` 的 `ABOUT_EMAIL` | 填上邮箱，“关于”里就会显示反馈入口 |
 
 ## 文件
 
 | 文件 | 内容 |
 |---|---|
-| `index.html` / `style.css` / `game.js` | 页面、样式、游戏逻辑 |
-| `preset-recipes.js` | 作者定稿的 65 条配方和 5 条人生路线 |
-| `more-recipes.js` | 其余 164 条配方：AI 生成、作者筛选，其中 31 条后来换过材料 |
+| `index.html`、`style.css`、`game.js` | 页面、样式、游戏逻辑 |
+| `preset-recipes.js` | 作者手写的 65 条配方和 5 条人生路线 |
+| `more-recipes.js` | AI 生成、作者筛选的 164 条配方 |
 | `scene-config.js` | 学长台词、主线目标、奖状、彩蛋、分享设置 |
 | `icon-config.js` | 可用贴纸的名字 |
 | `check.mjs` | 配方自检 |
@@ -51,13 +90,13 @@ GitHub Pages：仓库 Settings → Pages → Source 选 `Deploy from a branch`�
 node check.mjs
 ```
 
-它会检查配方有没有重复、图标是否存在、每个元素是否真能合出来、主线能否走完。
+它会检查配方有没有重复、图标是否存在、每个元素能不能合出来、主线能不能走完。
 
 ## 素材授权
 
 | 素材 | 来源 | 授权 |
 |---|---|---|
-| 270 个元素贴纸、老猫学长、封面图 | 作者制作 | 版权归作者，未经许可不得使用 |
+| 270 个元素贴纸、老猫学长、封面图和 `docs/` 里的截图 | 作者制作 | 版权归作者，未经许可不得使用 |
 | 站酷快乐体、龙藏体、Noto Color Emoji | Google Fonts | SIL OFL 1.1 |
 | 交互音效 | [Kenney](https://kenney.nl) | CC0 |
 | 背景音乐 A cup of tea / Rainy Forest | TAD，OpenGameArt | CC0 |
@@ -66,4 +105,4 @@ node check.mjs
 
 ## 许可证
 
-代码采用 MIT 许可证，可以自由参考和使用；`assets/icons/`、`assets/mascot/` 和封面图版权归作者所有，未经许可不得使用。详见 [LICENSE](LICENSE)。
+代码采用 MIT 许可证，可以自由参考和使用。`assets/icons/`、`assets/mascot/`、封面图和 `docs/` 里的截图版权归作者所有，未经许可不得使用。详见 [LICENSE](LICENSE)。

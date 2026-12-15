@@ -57,9 +57,13 @@ node check.mjs
 
 | 素材 | 来源 | 授权 |
 |---|---|---|
-| 270 个元素贴纸、老猫学长 | 作者制作 | 版权归作者 |
+| 270 个元素贴纸、老猫学长、封面图 | 作者制作 | 版权归作者，未经许可不得使用 |
 | 站酷快乐体、龙藏体、Noto Color Emoji | Google Fonts | SIL OFL 1.1 |
 | 交互音效 | [Kenney](https://kenney.nl) | CC0 |
 | 背景音乐 A cup of tea / Rainy Forest | TAD，OpenGameArt | CC0 |
 
-许可证原文在 `licenses/` 和 `assets/sound/`。
+第三方许可证原文在 `licenses/` 和 `assets/sound/`。
+
+## 许可证
+
+代码采用 MIT 许可证，可以自由参考和使用；`assets/icons/`、`assets/mascot/` 和封面图版权归作者所有，未经许可不得使用。详见 [LICENSE](LICENSE)。
